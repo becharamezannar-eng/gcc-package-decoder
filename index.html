@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AssistNord — Global Package Decoder / Décodeur d'offre mondial</title>
+<style>
+  :root{--bg:#0f2a43;--panel:#ffffff;--ink:#14202b;--muted:#5b6b7a;--accent:#0e7a5f;--accent2:#e8a33d;--bad:#b3261e;--good:#0e7a5f;--line:#dbe3ea;--soft:#eef4f7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#f4f7f9}
+  header{background:var(--bg);color:#fff;padding:28px 18px 22px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  header h1{margin:0 0 8px;font-size:30px;line-height:1.15}
+  header p{margin:0;max-width:760px;color:#d7e5ee;font-size:16px;line-height:1.5}
+  .brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:10px}
+  .langbar{display:flex;gap:8px;margin-top:16px}
+  .langbar button,.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:15px}
+  .langbar button{background:#ffffff22;color:#fff}
+  .langbar button.active{background:#fff;color:var(--bg)}
+  .btn{background:var(--accent);color:#fff;width:100%;padding:14px;font-size:17px}
+  main{padding:22px 0 40px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .card h2{margin:0 0 6px;font-size:20px}
+  .card h3{margin:18px 0 8px;font-size:16px}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.45;margin:0 0 12px}
+  label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:#fff}
+  input:disabled{background:var(--soft);color:var(--muted);cursor:not-allowed}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .check{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-top:8px}
+  .check input{width:auto}
+  .verdict{border-radius:14px;padding:20px;color:#fff;margin-bottom:18px}
+  .verdict.good{background:var(--good)} .verdict.bad{background:var(--bad)} .verdict.mid{background:#9a6a12}
+  .verdict h2{margin:0 0 6px;font-size:24px}
+  .verdict p{margin:4px 0;line-height:1.5}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none}
+  .big{font-size:26px;font-weight:800}
+  .note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#33475a}
+  footer{color:var(--muted);font-size:12.5px;line-height:1.55;padding:0 0 34px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">AssistNord</div>
+    <h1 data-i18n="h1">Is your offer actually better than Canada?</h1>
+    <p data-i18n="sub">A big tax-free number can shrink fast once family housing, international school fees and two cars are priced in. Enter the offer as it was made to you — this decoder compares it with real family living costs in that city, with the package floor for a family of four, and with what you keep in Canada after tax.</p>
+    <div class="langbar">
+      <button id="btn-en" class="active" onclick="setLang('en')">English</button>
+      <button id="btn-fr" onclick="setLang('fr')">Français</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2 data-i18n="offerTitle">The offer</h2>
+          <p class="hint" data-i18n="offerHint">Monthly amounts in the offer's currency, unless noted. Tick "provided" when the employer supplies it directly instead of paying an allowance.</p>
+          <label data-i18n="city">Destination</label>
+          <select id="city"></select>
+          <div class="row">
+            <div><label data-i18n="base">Base salary / month</label><input id="base" type="number" min="0" value="30000"></div>
+            <div><label data-i18n="housingAllow">Housing allowance / month</label><input id="housingAllow" type="number" min="0" value="10000"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="housingProvided"> <span data-i18n="housingProvided">Housing provided by employer</span></label>
+          <div class="row">
+            <div><label data-i18n="schoolAllow">Schooling allowance / year (total)</label><input id="schoolAllow" type="number" min="0" value="80000"></div>
+            <div><label data-i18n="transportAllow">Transport / car allowance / month</label><input id="transportAllow" type="number" min="0" value="3000"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="schoolProvided"> <span data-i18n="schoolProvided">Schooling provided / paid directly by employer</span></label>
+          <label class="check"><input type="checkbox" id="carProvided"> <span data-i18n="carProvided">Car provided by employer</span></label>
+          <label class="check"><input type="checkbox" id="medicalProvided" checked> <span data-i18n="medicalProvided">Family medical insurance provided</span></label>
+          <div class="row">
+            <div><label data-i18n="flights">Annual flights home / year (value)</label><input id="flights" type="number" min="0" value="12000"></div>
+            <div><label data-i18n="gratuity">End-of-service gratuity / year (value)</label><input id="gratuity" type="number" min="0" value="15000"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="familyTitle">Your family</h2>
+          <div class="row">
+            <div><label data-i18n="adults">Adults</label><input id="adults" type="number" min="1" max="6" value="2"></div>
+            <div><label data-i18n="kids">Children</label><input id="kids" type="number" min="0" max="8" value="2"></div>
+          </div>
+          <label data-i18n="schoolKids">Children in paid (international) school</label>
+          <input id="schoolKids" type="number" min="0" max="8" value="2">
+        </div>
+        <div class="card">
+          <h2 data-i18n="canadaTitle">Staying in Canada</h2>
+          <div class="row">
+            <div><label data-i18n="province">Province</label>
+              <select id="province"><option value="QC">Québec</option><option value="ON">Ontario</option></select></div>
+            <div><label data-i18n="canSalary">Current gross salary / year (CAD)</label><input id="canSalary" type="number" min="0" value="140000"></div>
+          </div>
+          <label data-i18n="canExpenses">Current household expenses / month (CAD)</label>
+          <input id="canExpenses" type="number" min="0" value="6500">
+          <p class="hint" data-i18n="canHint">Used to estimate what you currently save each month in Canada, so the offer has to beat that — not just sound bigger.</p>
+        </div>
+        <button class="btn" onclick="calc()" data-i18n="calcBtn">Decode this offer</button>
+      </div>
+      <div>
+        <div id="verdict" class="verdict mid">
+          <h2 data-i18n="verdictStart">Your verdict will appear here</h2>
+          <p data-i18n="verdictStartSub">Fill in the offer and press “Decode this offer”.</p>
+        </div>
+        <div class="card">
+          <h2 data-i18n="breakdownTitle">Monthly breakdown</h2>
+          <div id="breakdown"><p class="hint">—</p></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="canadaCompareTitle">Canada comparison</h2>
+          <div id="canadaOut"><p class="hint">—</p></div>
+        </div>
+        <div class="note" data-i18n="disclaimer">Estimates only, not financial or tax advice. City costs are AssistNord's December 2026 family-of-four research (decent housing in a good family area, mid-tier international schooling, two cars). Costs for the global cities (outside the Gulf) and their local tax rates are initial December 2026 estimates for a senior single-income family, not yet validated city by city. Canadian tax is an approximation using federal and provincial brackets plus pension/employment contributions. Exchange rates are approximate and shown with the results. Verify any offer with current local prices before deciding.</div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="wrap" data-i18n="footer">AssistNord — GCC Package Decoder, v1 test build (not public). Cost basis: Bechara Mezannar family-of-four GCC floors research, 2026-12-03.</div>
+</footer>
+<script>
+// ---- City cost engine: monthly costs, local currency. Basis: 2026-12-03 floors research.
+// schoolPerChildYear = mid-tier international school, per child per year (local currency).
+const CITIES = {
+  dubai:   {en:"Dubai, UAE", fr:"Dubaï, Émirats arabes unis", cur:"AED", cad:0.37, floor:55000, target:65000,
+            housing:14000, schoolPerChildYear:60000, cars:6000, groceriesPerPerson:1250, utilities:2500, medical:1800, leisure:3000, levyPerDep:0},
+  abudhabi:{en:"Abu Dhabi, UAE", fr:"Abou Dhabi, Émirats arabes unis", cur:"AED", cad:0.37, floor:55000, target:65000,
+            housing:12000, schoolPerChildYear:55000, cars:5500, groceriesPerPerson:1200, utilities:2200, medical:1800, leisure:2800, levyPerDep:0},
+  doha:    {en:"Doha, Qatar", fr:"Doha, Qatar", cur:"QAR", cad:0.37, floor:45000, target:50000,
+            housing:11000, schoolPerChildYear:45000, cars:4500, groceriesPerPerson:1050, utilities:1800, medical:1500, leisure:2500, levyPerDep:0},
+  riyadh:  {en:"Riyadh, Saudi Arabia", fr:"Riyad, Arabie saoudite", cur:"SAR", cad:0.36, floor:50000, target:60000,
+            housing:9000, schoolPerChildYear:60000, cars:4500, groceriesPerPerson:1125, utilities:1800, medical:1500, leisure:2500, levyPerDep:400},
+  jeddah:  {en:"Jeddah / Khobar, Saudi Arabia", fr:"Djeddah / Khobar, Arabie saoudite", cur:"SAR", cad:0.36, floor:45000, target:52000,
+            housing:7000, schoolPerChildYear:50000, cars:4200, groceriesPerPerson:1050, utilities:1600, medical:1500, leisure:2200, levyPerDep:400},
+  bahrain: {en:"Manama, Bahrain", fr:"Manama, Bahreïn", cur:"BHD", cad:3.62, floor:5000, target:6000,
+            housing:900, schoolPerChildYear:5750, cars:450, groceriesPerPerson:112, utilities:180, medical:140, leisure:250, levyPerDep:0},
+  muscat:  {en:"Muscat, Oman", fr:"Mascate, Oman", cur:"OMR", cad:3.55, floor:4500, target:5500,
+            housing:700, schoolPerChildYear:4500, cars:350, groceriesPerPerson:100, utilities:150, medical:130, leisure:220, levyPerDep:0},
+  // ---- Global job markets (v2 expansion). tax = approx. effective income tax + social charges on cash pay, senior single-income family.
+  // floor/target = NET monthly package for a family of four, two in paid school (costs + savings buffer). Initial estimates, Dec 2026 — to validate before deploy.
+  newyork: {en:"New York City, USA", fr:"New York, États-Unis", cur:"USD", cad:1.36, floor:25000, target:29000, tax:0.38,
+            housing:6500, schoolPerChildYear:45000, cars:1800, groceriesPerPerson:450, utilities:600, medical:1200, leisure:1500, levyPerDep:0},
+  sf:      {en:"San Francisco, USA", fr:"San Francisco, États-Unis", cur:"USD", cad:1.36, floor:22500, target:26000, tax:0.42,
+            housing:5500, schoolPerChildYear:40000, cars:1600, groceriesPerPerson:450, utilities:500, medical:1200, leisure:1400, levyPerDep:0},
+  seattle: {en:"Seattle, USA", fr:"Seattle, États-Unis", cur:"USD", cad:1.36, floor:19000, target:22000, tax:0.32,
+            housing:4200, schoolPerChildYear:35000, cars:1500, groceriesPerPerson:420, utilities:450, medical:1100, leisure:1200, levyPerDep:0},
+  austin:  {en:"Austin, USA", fr:"Austin, États-Unis", cur:"USD", cad:1.36, floor:16000, target:18500, tax:0.32,
+            housing:3200, schoolPerChildYear:25000, cars:1500, groceriesPerPerson:400, utilities:500, medical:1100, leisure:1100, levyPerDep:0},
+  toronto: {en:"Toronto, Canada", fr:"Toronto, Canada", cur:"CAD", cad:1.00, floor:17500, target:20000, tax:0.40,
+            housing:4200, schoolPerChildYear:30000, cars:1800, groceriesPerPerson:400, utilities:450, medical:200, leisure:1200, levyPerDep:0},
+  vancouver:{en:"Vancouver, Canada", fr:"Vancouver, Canada", cur:"CAD", cad:1.00, floor:17500, target:20000, tax:0.40,
+            housing:4500, schoolPerChildYear:28000, cars:1700, groceriesPerPerson:420, utilities:400, medical:200, leisure:1200, levyPerDep:0},
+  london:  {en:"London, UK", fr:"Londres, Royaume-Uni", cur:"GBP", cad:1.74, floor:13500, target:15500, tax:0.42,
+            housing:3800, schoolPerChildYear:22000, cars:900, groceriesPerPerson:300, utilities:450, medical:150, leisure:1000, levyPerDep:0},
+  paris:   {en:"Paris, France", fr:"Paris, France", cur:"EUR", cad:1.48, floor:10500, target:12000, tax:0.45,
+            housing:3200, schoolPerChildYear:12000, cars:800, groceriesPerPerson:300, utilities:350, medical:200, leisure:900, levyPerDep:0},
+  berlin:  {en:"Berlin, Germany", fr:"Berlin, Allemagne", cur:"EUR", cad:1.48, floor:9000, target:10500, tax:0.42,
+            housing:2200, schoolPerChildYear:12000, cars:700, groceriesPerPerson:280, utilities:350, medical:300, leisure:800, levyPerDep:0},
+  munich:  {en:"Munich, Germany", fr:"Munich, Allemagne", cur:"EUR", cad:1.48, floor:10000, target:11500, tax:0.42,
+            housing:2600, schoolPerChildYear:14000, cars:750, groceriesPerPerson:290, utilities:350, medical:300, leisure:850, levyPerDep:0},
+  amsterdam:{en:"Amsterdam, Netherlands", fr:"Amsterdam, Pays-Bas", cur:"EUR", cad:1.48, floor:10500, target:12000, tax:0.40,
+            housing:2800, schoolPerChildYear:15000, cars:700, groceriesPerPerson:300, utilities:350, medical:250, leisure:900, levyPerDep:0},
+  dublin:  {en:"Dublin, Ireland", fr:"Dublin, Irlande", cur:"EUR", cad:1.48, floor:9500, target:11000, tax:0.42,
+            housing:3000, schoolPerChildYear:8000, cars:800, groceriesPerPerson:320, utilities:350, medical:250, leisure:900, levyPerDep:0},
+  zurich:  {en:"Zurich, Switzerland", fr:"Zurich, Suisse", cur:"CHF", cad:1.60, floor:17500, target:20000, tax:0.25,
+            housing:4200, schoolPerChildYear:30000, cars:900, groceriesPerPerson:450, utilities:400, medical:900, leisure:1200, levyPerDep:0},
+  singapore:{en:"Singapore", fr:"Singapour", cur:"SGD", cad:1.01, floor:21000, target:24000, tax:0.15,
+            housing:5500, schoolPerChildYear:35000, cars:2500, groceriesPerPerson:350, utilities:500, medical:400, leisure:1200, levyPerDep:0},
+  tokyo:   {en:"Tokyo, Japan", fr:"Tokyo, Japon", cur:"JPY", cad:0.0091, floor:1400000, target:1600000, tax:0.33,
+            housing:450000, schoolPerChildYear:1800000, cars:60000, groceriesPerPerson:40000, utilities:40000, medical:30000, leisure:120000, levyPerDep:0},
+  sydney:  {en:"Sydney, Australia", fr:"Sydney, Australie", cur:"AUD", cad:0.89, floor:17500, target:20000, tax:0.37,
+            housing:5200, schoolPerChildYear:25000, cars:1400, groceriesPerPerson:400, utilities:450, medical:300, leisure:1200, levyPerDep:0},
+  hongkong:{en:"Hong Kong", fr:"Hong Kong", cur:"HKD", cad:0.174, floor:132000, target:150000, tax:0.15,
+            housing:45000, schoolPerChildYear:180000, cars:12000, groceriesPerPerson:2500, utilities:3000, medical:2000, leisure:8000, levyPerDep:0},
+  bangalore:{en:"Bangalore, India", fr:"Bangalore, Inde", cur:"INR", cad:0.016, floor:360000, target:420000, tax:0.30,
+            housing:80000, schoolPerChildYear:400000, cars:40000, groceriesPerPerson:15000, utilities:12000, medical:8000, leisure:30000, levyPerDep:0}
+};
+const I18N = {
+  en:{h1:"Is your offer actually better than Canada?",sub:"A big headline number can shrink fast once family housing, international school fees, two cars and local tax are priced in. Now covering the Gulf plus the biggest job markets in the world. Enter the offer as it was made to you — this decoder compares it with real family living costs in that city, with the package floor for a family of four, and with what you keep in Canada after tax.",
+    offerTitle:"The offer",offerHint:"Monthly amounts in the offer's currency, unless noted. Tick “provided” when the employer supplies it directly instead of paying an allowance. Outside the Gulf, an estimated local tax is deducted from cash pay before comparing.",city:"Destination",base:"Base salary / month",housingAllow:"Housing allowance / month",housingProvided:"Housing provided by employer",schoolAllow:"Schooling allowance / year (total)",transportAllow:"Transport / car allowance / month",schoolProvided:"Schooling provided / paid directly by employer",carProvided:"Car provided by employer",medicalProvided:"Family medical insurance provided",flights:"Annual flights home / year (value)",gratuity:"End-of-service gratuity / annual bonus / year (value)",
+    familyTitle:"Your family",adults:"Adults",kids:"Children",schoolKids:"Children in paid (international) school",
+    canadaTitle:"Staying in Canada",province:"Province",canSalary:"Current gross salary / year (CAD)",canExpenses:"Current household expenses / month (CAD)",canHint:"Used to estimate what you currently save each month in Canada, so the Gulf offer has to beat that — not just sound bigger.",calcBtn:"Decode this offer",
+    verdictStart:"Your verdict will appear here",verdictStartSub:"Fill in the offer and press “Decode this offer”.",
+    breakdownTitle:"Monthly breakdown",canadaCompareTitle:"Canada comparison",
+    disclaimer:"Estimates only, not financial or tax advice. City costs are AssistNord's December 2026 family-of-four research (decent housing in a good family area, mid-tier international schooling, two cars). Canadian tax is an approximation using federal and provincial brackets plus pension/employment contributions. Exchange rates are approximate and shown with the results. Verify any offer with current local prices before deciding.",
+    footer:"AssistNord — Global Package Decoder, by AssistNord. Gulf cost basis: family-of-four GCC floors research, 2026-12-03; global cities: initial estimates, Dec 2026.",
+    pkg:"Total package value (after local tax, if any) / month",costs:"Real living costs / month",left:"Left to save / month",floor:"Family-of-four floor for this city",target:"Comfortable target",
+    meets:"This package MEETS the floor",below:"This package is BELOW the floor",by:"by",perMonth:"/ month",
+    askFor:"Package you would need to ask for",askWhy:"That is the amount that covers this city's real costs and at least matches what you save now in Canada.",
+    canNet:"Canada take-home (after tax, approx.) / month",canSave:"What you save in Canada / month (after your expenses)",destSave:"What you would save in ",better:"better than Canada",worse:"worse than Canada",thanCan:"than your current Canadian saving.",
+    rows:{housing:"Housing (3-bed, good family area)",school:"School fees",cars:"Cars (2, fuel, insurance, upkeep)",groceries:"Groceries",utilities:"Utilities, internet, mobiles",medical:"Medical cover (if not provided)",leisure:"Leisure & travel buffer",levy:"Dependent levy"},
+    providedNote:"provided by employer — valued at local cost",rate:"Exchange rate used",
+    gross:"Gross package value / month",taxRow:"Estimated local income tax & social charges",pkgNetNote:"net"},
+  fr:{h1:"Votre offre vaut-elle vraiment mieux que le Canada ?",sub:"Un gros montant peut fondre vite une fois le logement familial, les frais d'école internationale, deux voitures et l'impôt local comptés. Couvre maintenant le Golfe et les plus grands marchés d'emploi au monde. Entrez l'offre telle qu'elle vous a été faite — ce décodeur la compare aux coûts réels d'une famille dans cette ville, au seuil pour une famille de quatre, et à ce que vous gardez au Canada après impôt.",
+    offerTitle:"L'offre",offerHint:"Montants mensuels dans la devise de l'offre, sauf indication contraire. Cochez « fourni » quand l'employeur le fournit directement au lieu de verser une allocation. Hors du Golfe, un impôt local estimé est déduit de la paie en espèces avant la comparaison.",city:"Destination",base:"Salaire de base / mois",housingAllow:"Allocation logement / mois",housingProvided:"Logement fourni par l'employeur",schoolAllow:"Allocation scolarité / an (total)",transportAllow:"Allocation transport / voiture / mois",schoolProvided:"Scolarité fournie / payée directement par l'employeur",carProvided:"Voiture fournie par l'employeur",medicalProvided:"Assurance médicale familiale fournie",flights:"Vols annuels vers le pays / an (valeur)",gratuity:"Indemnité de fin de service / prime annuelle / an (valeur)",
+    familyTitle:"Votre famille",adults:"Adultes",kids:"Enfants",schoolKids:"Enfants en école payante (internationale)",
+    canadaTitle:"Rester au Canada",province:"Province",canSalary:"Salaire brut actuel / an (CAD)",canExpenses:"Dépenses mensuelles du ménage au Canada (CAD)",canHint:"Sert à estimer ce que vous épargnez actuellement chaque mois au Canada : l'offre doit dépasser cela, pas seulement sembler plus grosse.",calcBtn:"Décoder cette offre",
+    verdictStart:"Votre verdict apparaîtra ici",verdictStartSub:"Remplissez l'offre et appuyez sur « Décoder cette offre ».",
+    breakdownTitle:"Détail mensuel",canadaCompareTitle:"Comparaison avec le Canada",
+    disclaimer:"Estimations seulement, pas un conseil financier ou fiscal. Les coûts par ville viennent de la recherche d'AssistNord de décembre 2026 pour une famille de quatre (logement convenable dans un bon quartier familial, école internationale de niveau moyen, deux voitures). Les coûts des villes mondiales (hors Golfe) et leurs taux d'impôt locaux sont des estimations initiales de décembre 2026 pour une famille à un seul revenu senior, pas encore validées ville par ville. L'impôt canadien est une approximation (paliers fédéral et provincial, plus cotisations de retraite et d'emploi). Les taux de change sont approximatifs et affichés avec les résultats. Vérifiez toute offre avec les prix locaux actuels avant de décider.",
+    footer:"AssistNord — Décodeur d'offre mondial, par AssistNord. Base Golfe : recherche du 2026-12-03 sur les seuils GCC pour une famille de quatre ; villes mondiales : estimations initiales, déc. 2026.",
+    pkg:"Valeur totale du forfait (après impôt local, s'il y a lieu) / mois",costs:"Coûts réels de vie / mois",left:"Reste à épargner / mois",floor:"Seuil famille de quatre pour cette ville",target:"Cible confortable",
+    meets:"Ce forfait ATTEINT le seuil",below:"Ce forfait est SOUS le seuil",by:"de",perMonth:"/ mois",
+    askFor:"Forfait à demander",askWhy:"C'est le montant qui couvre les coûts réels de cette ville et égale au moins ce que vous épargnez actuellement au Canada.",
+    canNet:"Revenu net au Canada (après impôt, approx.) / mois",canSave:"Ce que vous épargnez au Canada / mois (après vos dépenses)",destSave:"Ce que vous épargneriez à ",better:"de mieux que le Canada",worse:"de pire que le Canada",thanCan:"que votre épargne canadienne actuelle.",
+    rows:{housing:"Logement (3 ch., bon quartier familial)",school:"Frais de scolarité",cars:"Voitures (2, essence, assurance, entretien)",groceries:"Épicerie",utilities:"Services, internet, mobiles",medical:"Assurance médicale (si non fournie)",leisure:"Loisirs et voyages (marge)",levy:"Taxe par personne à charge"},
+    providedNote:"fourni par l'employeur — évalué au coût local",rate:"Taux de change utilisé",
+    gross:"Valeur brute du forfait / mois",taxRow:"Impôt local et charges sociales (estimation)"}
+};
+let LANG='en';
+function setLang(l){LANG=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(I18N[l][k])el.textContent=I18N[l][k];});
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+  document.getElementById('btn-fr').classList.toggle('active',l==='fr');
+  fillCities(); calc();
+}
+const GCC_KEYS=['dubai','abudhabi','doha','riyadh','jeddah','bahrain','muscat'];
+function fillCities(){const sel=document.getElementById('city');const cur=sel.value||'dubai';sel.innerHTML='';
+  const g1=document.createElement('optgroup');g1.label=LANG==='fr'?'Golfe (GCC)':'Gulf (GCC)';
+  const g2=document.createElement('optgroup');g2.label=LANG==='fr'?'Grands marchés mondiaux':'Biggest global job markets';
+  Object.entries(CITIES).forEach(([k,c])=>{const o=document.createElement('option');o.value=k;o.textContent=c[LANG];(GCC_KEYS.includes(k)?g1:g2).appendChild(o);});
+  sel.appendChild(g1);sel.appendChild(g2);sel.value=cur;}
+function n(id){return parseFloat(document.getElementById(id).value)||0}
+function fmt(v,cur){return Math.round(v).toLocaleString(LANG==='fr'?'fr-CA':'en-CA')+' '+cur}
+// Approximate Canadian net: federal + provincial brackets, less basic credits, plus CPP/QPP + EI approx.
+function canadaNetMonthly(gross, prov){
+  function tax(income, brackets, credit){let t=0,prev=0;for(const [cap,rate] of brackets){if(income>prev){t+= (Math.min(income,cap)-prev)*rate;prev=cap;}}return Math.max(0,t-credit)}
+  const fed=[[57375,.15],[114750,.205],[177882,.26],[253414,.29],[Infinity,.33]];
+  const qc=[[53255,.14],[106495,.19],[129590,.24],[Infinity,.2575]];
+  const on=[[52886,.0505],[105775,.0915],[150000,.1116],[220000,.1216],[Infinity,.1316]];
+  let t=tax(gross,fed,2400)+tax(gross, prov==='QC'?qc:on, prov==='QC'?2000:1300);
+  let pension, ei=Math.min(gross,65700)*0.0166;
+  if(prov==='QC'){pension=Math.min(Math.max(gross-3500,0),71300-3500)*0.064+Math.min(Math.max(gross-71300,0),73200-71300)*0.04+800;}
+  else{pension=Math.min(Math.max(gross-3500,0),71300-3500)*0.0595+Math.min(Math.max(gross-71300,0),73200-71300)*0.04;}
+  if(prov==='ON')t+=900; // Ontario health premium approx at this income
+  return (gross - t - pension - ei)/12;
+}
+function calc(){
+  const T=I18N[LANG], c=CITIES[document.getElementById('city').value||'dubai'];
+  const adults=n('adults'), kids=n('kids'), schoolKids=n('schoolKids'), people=adults+kids;
+  const dependents=Math.max(people-1,0);
+  // Costs (monthly, local currency)
+  const schoolMonthly=c.schoolPerChildYear*schoolKids/12;
+  const costs={housing:c.housing, school:schoolMonthly, cars:c.cars, groceries:c.groceriesPerPerson*people,
+               utilities:c.utilities, medical:document.getElementById('medicalProvided').checked?0:c.medical,
+               leisure:c.leisure, levy:c.levyPerDep*dependents};
+  const totalCosts=Object.values(costs).reduce((a,b)=>a+b,0);
+  // Package value (monthly): cash allowances + provided benefits valued at local cost + flights/gratuity spread monthly
+  const housingVal=document.getElementById('housingProvided').checked?c.housing:n('housingAllow');
+  const schoolVal=document.getElementById('schoolProvided').checked?schoolMonthly:n('schoolAllow')/12;
+  const carVal=document.getElementById('carProvided').checked?c.cars:n('transportAllow');
+  const medVal=document.getElementById('medicalProvided').checked?c.medical:0;
+  const pkg=n('base')+housingVal+schoolVal+carVal+medVal+n('flights')/12+n('gratuity')/12;
+  const taxRate=c.tax||0;
+  const providedVal=(document.getElementById('housingProvided').checked?c.housing:0)+(document.getElementById('schoolProvided').checked?schoolMonthly:0)+(document.getElementById('carProvided').checked?c.cars:0)+medVal;
+  const taxAmt=(pkg-providedVal)*taxRate;
+  const netPkg=pkg-taxAmt;
+  const left=netPkg-totalCosts;
+  const floorDiff=netPkg-c.floor;
+  // Canada comparison, converted: Canada monthly saving (CAD) -> local currency
+  const canNet=canadaNetMonthly(n('canSalary'), document.getElementById('province').value);
+  const canSave=canNet-n('canExpenses');
+  const canSaveLocal=canSave/c.cad;
+  const askNet=Math.max(c.floor, totalCosts+Math.max(canSaveLocal,0));
+  const askGross=providedVal>=askNet?askNet:providedVal+(askNet-providedVal)/(1-taxRate);
+  const unit=askGross>100000?10000:(askGross>20000?1000:500);
+  const askFor=Math.ceil(askGross/unit)*unit;
+  const diffLocal=left-canSaveLocal;
+  // Verdict
+  const v=document.getElementById('verdict');
+  v.className='verdict '+(floorDiff>=0?'good':'bad');
+  v.innerHTML='<h2>'+(floorDiff>=0?T.meets:T.below)+' '+T.by+' '+fmt(Math.abs(floorDiff),c.cur)+' '+T.perMonth+'</h2>'
+    +'<p><span class="big">'+fmt(left,c.cur)+'</span> '+T.left+' &nbsp;≈ CAD '+fmt(left*c.cad,'')+'</p>'
+    +'<p>'+T.floor+': '+fmt(c.floor,c.cur)+' '+T.perMonth+' · '+T.target+': '+fmt(c.target,c.cur)+'</p>'
+    +'<p>'+T.rate+': 1 '+c.cur+' = '+c.cad+' CAD</p>';
+  // Breakdown table
+  let rows='';
+  Object.entries(costs).forEach(([k,val])=>{ if(val===0&&k!=='medical')return;
+    let note=(k==='housing'&&document.getElementById('housingProvided').checked)||(k==='school'&&document.getElementById('schoolProvided').checked)||(k==='cars'&&document.getElementById('carProvided').checked)?' <em>('+T.providedNote+')</em>':'';
+    rows+='<tr><td>'+T.rows[k]+note+'</td><td class="num">'+fmt(val,c.cur)+'</td></tr>';});
+  document.getElementById('breakdown').innerHTML='<table>'
+    +(taxRate>0
+      ? '<tr><td>'+T.gross+'</td><td class="num">'+fmt(pkg,c.cur)+'</td></tr>'
+        +'<tr><td>'+T.taxRow+' ('+Math.round(taxRate*100)+'%)</td><td class="num">-'+fmt(taxAmt,c.cur)+'</td></tr>'
+        +'<tr><td>'+T.pkg+'</td><td class="num">'+fmt(netPkg,c.cur)+'</td></tr>'
+      : '<tr><td>'+T.pkg+'</td><td class="num">'+fmt(pkg,c.cur)+'</td></tr>')
+    +rows
+    +'<tr class="total"><td>'+T.costs+'</td><td class="num">'+fmt(totalCosts,c.cur)+'</td></tr>'
+    +'<tr class="total"><td>'+T.left+'</td><td class="num">'+fmt(left,c.cur)+' (≈ CAD '+fmt(left*c.cad,'')+')</td></tr></table>';
+  document.getElementById('canadaOut').innerHTML='<table>'
+    +'<tr><td>'+T.canNet+'</td><td class="num">CAD '+fmt(canNet,'')+'</td></tr>'
+    +'<tr><td>'+T.canSave+'</td><td class="num">CAD '+fmt(canSave,'')+'</td></tr>'
+    +'<tr><td>'+T.destSave+c[LANG]+' '+T.perMonth+'</td><td class="num">'+fmt(left,c.cur)+' (≈ CAD '+fmt(left*c.cad,'')+')</td></tr>'
+    +'<tr class="total"><td>'+(diffLocal>=0?T.better:T.worse)+'</td><td class="num">'+fmt(Math.abs(diffLocal),c.cur)+' '+T.perMonth+' '+T.thanCan+'</td></tr>'
+    +'<tr class="total"><td>'+T.askFor+'</td><td class="num">'+fmt(askFor,c.cur)+' '+T.perMonth+' (≈ CAD '+fmt(askFor*c.cad,'')+')</td></tr></table>'
+    +'<p class="hint" style="margin-top:10px">'+T.askWhy+'</p>';
+}
+// When a benefit is provided by the employer, its allowance field goes to zero and locks.
+function syncProvided(){
+  [['housingProvided','housingAllow'],['schoolProvided','schoolAllow'],['carProvided','transportAllow']].forEach(([cb,field])=>{
+    const box=document.getElementById(cb), inp=document.getElementById(field);
+    if(box.checked){inp.value=0; inp.disabled=true;} else {inp.disabled=false;}
+  });
+}
+['housingProvided','schoolProvided','carProvided'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',()=>{syncProvided(); calc();});
+});
+syncProvided();
+fillCities(); calc();
+</script>
+</body>
+</html>
